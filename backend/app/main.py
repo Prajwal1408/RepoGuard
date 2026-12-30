@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.analyses import router as analyses_router
 from app.api.health import router as health_router
 from app.api.repos import router as repos_router
 from app.core.config import settings
@@ -13,7 +14,8 @@ from app.db.session import engine
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    Base.metadata.create_all(bind=engine)
+    if settings.APP_ENV == "development":
+        Base.metadata.create_all(bind=engine)
     yield
 
 
@@ -29,3 +31,4 @@ app.add_middleware(
 
 app.include_router(health_router)
 app.include_router(repos_router)
+app.include_router(analyses_router)
